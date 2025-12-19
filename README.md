@@ -137,3 +137,101 @@ jupyter notebook notebooks/etl_analysis.ipynb
 ## 📝 Remarque
 
 Ce projet a pour but pédagogique de démontrer la maîtrise des concepts de **Business Intelligence**, **ETL** et **analyse de données** à l’aide de Python.
+
+
+
+project/
+│
+├── data/
+│   ├── final/
+│   │   ├── kpi_total_revenue.csv
+│   │   ├── kpi_revenue_by_product.csv
+│   │   ├── kpi_best_selling_product.csv
+│   │   ├── kpi_most_profitable_product.csv
+│   │   ├── kpi_revenue_by_category.csv
+│   │   ├── kpi_best_customer.csv
+│   │   ├── kpi_customers_by_country.csv
+│   │   ├── kpi_revenue_by_employee.csv
+│   │   ├── kpi_top_5_employees.csv
+│   │   ├── kpi_employee_of_the_month.csv
+│   │   └── kpi_employee_performance_by_country.csv 
+│   ├── processed/
+│   │   ├── clean_sales.csv.csv
+│   │   ├── clean_orders.csv
+│   │   ├── clean_products.csv
+│   │   ├── clean_customers.csv
+│   │   └── clean_employees.csv
+│   ├── raw/
+│   │   ├── Customers.xlsx
+│   │   ├── Employees.xlsx
+│   │   ├── Order Details.xlsx
+│   │   ├── Orders.xlsx
+│   │   ├── employee privileges.xlsx
+│   │   ├── inventory transaction types.xlsx
+│   │   ├── inventory transactions.xlsx
+│   │   ├── invoices.xlsx
+│   │   ├── order detailes status.xlsx
+│   │   ├── order tax status.xlsx
+│   │   ├── privileges.xlsx
+│   │   ├── Products.xlsx
+│   │   ├── purchased order details.xlsx
+│   │   ├── purchased order status.xlsx
+│   │   ├── purchased order.xlsx
+│   │   ├── sales.xlsx
+│   │   ├── shippers.xlsx
+│   │   ├── strings.xlsx
+│   │   ├── suppliers.xlsx
+│   │   └── csv_files/
+│   │       ├── Customers.csv
+│   │       ├── Employees.csv
+│   │       ├── Order Details.csv
+│   │       ├── Orders.csv
+│   │       ├── employee privileges.csv
+│   │       ├── inventory transaction types.csv
+│   │       ├── inventory transactions.csv
+│   │       ├── invoices.csv
+│   │       ├── order detailes status.csv
+│   │       ├── order tax status.csv
+│   │       ├── privileges.csv
+│   │       ├── Products.csv
+│   │       ├── purchased order details.csv
+│   │       ├── purchased order status.csv
+│   │       ├── purchased order.csv
+│   │       ├── sales.csv
+│   │       ├── shippers.csv
+│   │       ├── strings.csv
+│   │       └── suppliers.csv
+├── figures/
+│   ├── total_revenue.png
+│   ├── revenue_by_product.png
+│   ├── best_selling_product.png
+│   ├── sales_by_country.png
+│   ├── revenue_by_employee.png
+│   ├── employee_of_the_month.png
+│   ├── best_customer.png
+│   └── revenue_by_category.png
+│
+├── notebooks/
+│   ├── analysis_dashboard.ipynb
+│
+├── reportq/
+│   ├── report.pdf
+│
+├── scripts/
+│   ├── analysis_kpi.py
+│   ├── etl_extract.py
+│   ├── etl_load.py
+│   └── etl_transform.py
+│
+├── video/
+│   ├── presentation.mp4
+│
+├── .env
+│
+├── .gitignore
+│
+├── README.md
+│
+└── requirements.txt
+
+
