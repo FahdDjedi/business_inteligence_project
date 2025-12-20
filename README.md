@@ -46,6 +46,7 @@ projet_bi_northwind/
   * Order_Details
   * Products
   * Employees
+  * Suppliers
 
 ### 2️⃣ Transform
 
@@ -98,12 +99,14 @@ cd projet_bi_northwind
 
 ```bash
 pip install pandas numpy pyodbc matplotlib seaborn
+...
+...
 ```
 
 3. Lancer les scripts ETL
 
 ```bash
-python scripts/etl_extract.py
+python scripts/etl_extract.py all
 python scripts/etl_transform.py
 python scripts/etl_load.py
 python scripts/analysis_kpi.py
