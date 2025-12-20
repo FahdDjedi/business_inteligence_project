@@ -106,12 +106,14 @@ pip install pandas numpy pyodbc matplotlib seaborn
 python scripts/etl_extract.py
 python scripts/etl_transform.py
 python scripts/etl_load.py
+python scripts/analysis_kpi.py
+python scripts/database_save.py
 ```
 
 Ou ouvrir le notebook :
 
 ```bash
-jupyter notebook notebooks/etl_analysis.ipynb
+jupyter notebook notebooks/analysis_dashboard.ipynb
 ```
 
 ---
@@ -140,7 +142,7 @@ Ce projet a pour but pédagogique de démontrer la maîtrise des concepts de **B
 
 
 
-project/
+business_inteligence_project/
 │
 ├── data/
 │   ├── final/
@@ -221,6 +223,7 @@ project/
 │   ├── analysis_kpi.py
 │   ├── etl_extract.py
 │   ├── etl_load.py
+│   ├── database_save.py
 │   └── etl_transform.py
 │
 ├── video/

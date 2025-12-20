@@ -10,43 +10,41 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 RAW_DIR = BASE_DIR / "data" / "raw"
 
 # List des chemin vers les folders Excel
-excel_folder = []
+excel_folder = {}
 
 files = os.listdir(RAW_DIR)
 for file in files:
     if file.endswith('.xlsx'):
-        excel_folder.append(RAW_DIR / file)
+        excel_folder[file] = RAW_DIR / file
 
 
-def extract_from_excel_to_csv(file_path):
-    excel_file = pd.ExcelFile(file_path)
+def extract_from_excel_to_csv(path, name):
+    excel_file = pd.ExcelFile(path)
     for sheet_name in excel_file.sheet_names:
         excel_sheet_data = excel_file.parse(sheet_name)
+        file_name = name.replace(".xlsx", "")
 
-        if sheet_name.lower() == file_path.replace('.xlsx', '').lower():
-            csv_file_name = f"{  file_path.replace('.xlsx', '').lower()  }.csv"
-        else:
-            csv_file_name = f"{  file_path.replace('.xlsx', '').lower()  }-{  sheet_name.replace(' ', '_').lower()  }.csv"
+        #if sheet_name.lower() == file_name.lower():
+        csv_file_name = file_name.lower() + ".csv"
 
         excel_sheet_data.to_csv(BASE_DIR / "data" / "raw" / "csv_files" / csv_file_name, index=False)
-
     return
 
 
 def exctrat_everything():
-    for file in excel_folder:
-        extract_from_excel_to_csv(file)
+    for filename, path in excel_folder.items():
+        extract_from_excel_to_csv(path, filename)
     return
 
 
 def main():
     parser = argparse.ArgumentParser(description='etl exctraction script')
     parser.add_argument('command', choices=[
-        '', 'path'
+        'all', 'path'
     ], help='Management command to execute')
     args = parser.parse_args()
 
-    if args.command == '':
+    if args.command == 'all':
         exctrat_everything()
     elif args.command == 'path':
         input_path = input("\n Enter the path of the Excel file: ")

@@ -13,151 +13,157 @@ RAW_CSV_DIR = BASE_DIR / "data" / "raw" / "csv_files"
 PROC_DIR = BASE_DIR / "data" / "processed"
 
 # fichier important a uriliser 
-customers = pd.read_csv(RAW_CSV_DIR / "Customers.csv")
-orders = pd.read_csv(RAW_CSV_DIR / "Orders.csv")
-order_details = pd.read_csv(RAW_CSV_DIR / "Order Details.csv")
-products = pd.read_csv(RAW_CSV_DIR / "Products.csv")
-employees = pd.read_csv(RAW_CSV_DIR / "Employees.csv")
+customers = pd.read_csv(RAW_CSV_DIR / "customers.csv")
+orders = pd.read_csv(RAW_CSV_DIR / "orders.csv")
+order_details = pd.read_csv(RAW_CSV_DIR / "order details.csv")
+products = pd.read_csv(RAW_CSV_DIR / "products.csv")
+employees = pd.read_csv(RAW_CSV_DIR / "employees.csv")
+suppliers = pd.read_csv(RAW_CSV_DIR / "suppliers.csv")
 
-# Functions de transformation des données
-def transform_order_details(file = order_details):
-    data_file = file
-
-    # Garder uniquement les colonnes utiles
-    data_file = data_file[[
+def transform_order_details(file=order_details):
+    data_file = file[[
         "Order ID",
         "Product",
         "Quantity",
         "Unit Price",
-        "Discount",
-        "Status ID",
-        "Inventory ID"
-    ]]
+        "Discount"
+    ]].copy()
 
-    # Nettoyage des prix
-    data_file["Unit Price"] = (
-        data_file["Unit Price"]
-        .str.replace("€", "", regex=False)
-        .astype(float)
+    data_file = data_file.rename(columns={
+        "Order ID": "order_id",
+        "Product": "product_id",
+        "Unit Price": "unit_price"
+    })
+
+    data_file["unit_price"] = pd.to_numeric(
+        data_file["unit_price"], errors="coerce"
     )
 
-    # Nettoyage discount (0.00% -> 0.0)
     data_file["Discount"] = (
         data_file["Discount"]
+        .astype(str)
         .str.replace("%", "", regex=False)
-        .astype(float) / 100
     )
+    data_file["Discount"] = pd.to_numeric(
+        data_file["Discount"], errors="coerce"
+    ) / 100
 
-    # Calcul KPI clé
-    data_file["line_total"] = data_file["Quantity"] * data_file["Unit Price"] * (1 - data_file["Discount"])
+    data_file["line_total"] = (
+        data_file["Quantity"] *
+        data_file["unit_price"] *
+        (1 - data_file["Discount"])
+    )
 
     return data_file
 
 
-# Transform function for orders data
-def transform_orders(file = orders):
-    data_file = file
+def transform_orders(file=orders):
 
-    data_file = data_file[[
-        "Order ID",
-        "Employee",
-        "Customer",
-        "Order Date",
-        "Shipped Date",
-        "Ship City",
-        "Ship Country",
-        "Shipping Fee",
-        "Payment Type",
-        "Status"
-    ]]
+    col_map = {
+        "Order ID": "order_id",
+        "Employee": "employee_id",
+        "Customer": "customer_id",
+        "Order Date": "order_date",
+        "Shipped Date": "shipped_date",
+        "Ship Country/Region": "ship_country"
+    }
 
-    # Conversion dates
-    data_file["Order Date"] = pd.to_datetime(data_file["Order Date"])
-    data_file["Shipped Date"] = pd.to_datetime(data_file["Shipped Date"], errors="coerce")
+    existing_cols = {k: v for k, v in col_map.items() if k in file.columns}
 
-    # Délai de livraison (KPI)
+    data_file = file[list(existing_cols.keys())].copy()
+    data_file = data_file.rename(columns=existing_cols)
+
+    data_file["order_date"] = pd.to_datetime(data_file["order_date"])
+    data_file["shipped_date"] = pd.to_datetime(
+        data_file["shipped_date"], errors="coerce"
+    )
+
     data_file["delivery_time_days"] = (
-        data_file["Shipped Date"] - data_file["Order Date"]
+        data_file["shipped_date"] - data_file["order_date"]
     ).dt.days
 
     return data_file
 
 
-# Transform function for customers data
-def transform_customers(file = customers):
-    data_file = file 
-
-    data_file = data_file[[
+def transform_customers(file=customers):
+    data_file = file[[
         "ID",
         "Company",
-        "Job Title",
         "City",
-        "State/Province",
         "Country/Region"
-    ]]
+    ]].copy()
 
     data_file = data_file.rename(columns={
         "ID": "customer_id",
-        "Company": "customer_name"
+        "Company": "customer_name",
+        "Country/Region": "country"
     })
-
-    # Normalisation Job Title
-    data_file["Job Title"] = data_file["Job Title"].str.lower().str.strip()
 
     return data_file
 
-# Transform function for products data
-def transform_products(file = products):
-    data_file = file
 
-    data_file = data_file[[
+def transform_products(file=products):
+    data_file = file[[
+        "Supplier IDs",
         "Product Code",
         "Product Name",
-        "Category",
         "Standard Cost",
         "List Price",
-        "Reorder Level",
-        "Target Level"
-    ]]
+        "Category"
+    ]].copy()
 
-    # Nettoyage prix
-    data_file["Standard Cost"] = (
-        data_file["Standard Cost"]
-        .str.replace("€", "", regex=False)
-        .astype(float)
+    data_file = data_file.rename(columns={
+        "Supplier IDs": "supplier_id",
+        "Product Code": "product_id",
+        "Product Name": "product_name",
+        "Standard Cost": "standard_cost",
+        "List Price": "list_price",
+        "Category": "category"
+    })
+
+    data_file["standard_cost"] = pd.to_numeric(
+        data_file["standard_cost"], errors="coerce"
+    )
+    data_file["list_price"] = pd.to_numeric(
+        data_file["list_price"], errors="coerce"
     )
 
-    data_file["List Price"] = (
-        data_file["List Price"]
-        .str.replace("€", "", regex=False)
-        .astype(float)
+    data_file["margin"] = data_file["list_price"] - data_file["standard_cost"]
+    data_file["margin_rate"] = (
+        data_file["margin"] / data_file["list_price"]
     )
-
-    # KPI marge
-    data_file["margin"] = data_file["List Price"] - data_file["Standard Cost"]
-    data_file["margin_rate"] = data_file["margin"] / data_file["List Price"]
 
     return data_file
 
 
-# Transform function for employees data
-def transform_employees(file = employees):
-    data_file = file
-
-    data_file = data_file[[
+def transform_employees(file=employees):
+    data_file = file[[
         "ID",
         "Company",
-        "Job Title",
-        "City",
-        "State/Province",
         "Country/Region"
-    ]]
+    ]].copy()
 
     data_file = data_file.rename(columns={
-        "ID": "employee_id"
+        "ID": "employee_id",
+        "Company": "employee_name",
+        "Country/Region": "country"
     })
 
-    data_file["Job Title"] = data_file["Job Title"].str.lower().str.strip()
+    return data_file
+
+
+def transform_suppliers(file=suppliers):
+    data_file = file[[
+        "ID",
+        "Company",
+        "Country/Region"
+    ]].copy()
+
+    data_file = data_file.rename(columns={
+        "ID": "supplier_id",
+        "Company": "supplier_name",
+        "Country/Region": "country"
+    })
 
     return data_file
 
@@ -168,12 +174,14 @@ if __name__ == "__main__":
     clean_products = transform_products()
     clean_customers = transform_customers()
     clean_employees = transform_employees()
+    clean_suppliers = transform_suppliers()
 
     clean_sales.to_csv(PROC_DIR / "clean_sales.csv", index=False)
     clean_orders.to_csv(PROC_DIR / "clean_orders.csv", index=False)
     clean_products.to_csv(PROC_DIR / "clean_products.csv", index=False)
     clean_customers.to_csv(PROC_DIR / "clean_customers.csv", index=False)
     clean_employees.to_csv(PROC_DIR / "clean_employees.csv", index=False)
+    clean_suppliers.to_csv(PROC_DIR / "clean_suppliers.csv", index=False)
 
     print("✅ ETL Transformation completed successfully")
 
